@@ -28,3 +28,15 @@ export async function listProjects(token) {
   const all = await tx(db, 'readonly', s => s.index('owner').getAll(owner));
   return (all || []).sort((a, b) => b.updated_at - a.updated_at).map(({ id, title, thumb, updated_at, product }) => ({ id, title, thumb, updated_at, product }));
 }
+export async function deleteProject(token, id) {
+  const rec = await loadProject(token, id);
+  if (!rec) return false;
+  const db = await open();
+  await tx(db, 'readwrite', s => s.delete(id)); return true;
+}
+export async function duplicateProject(token, id) {
+  const rec = await loadProject(token, id);
+  if (!rec) return null;
+  const copyId = crypto.randomUUID();
+  return saveProject(token, { ...rec, id: copyId, title: rec.title + ' (salinan)', state: { ...rec.state, id: copyId } });
+}

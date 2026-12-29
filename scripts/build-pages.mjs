@@ -164,7 +164,8 @@ ${[1, 2, 3].map(n => `<section class="section"><div class="wrap"><div class="eye
 <div class="table-wrap"><table class="table"><thead><tr><th>Produk</th><th>Prioritas</th><th>Status</th><th>Versi</th><th>QC</th><th>Aktif</th><th></th></tr></thead><tbody data-products></tbody></table></div>
 <div class="card" data-editor hidden style="margin-top:20px"><h3 data-editor-title></h3><p class="note" data-sintetis>Template sintetis: bentuk dan ukuran bukan spesifikasi resmi, dan tidak bisa lulus QC sebelum aset master Owner tersedia.</p>
 <div class="grid g2"><div><p class="hint">Seret dan ubah ukuran kotak biru untuk mengatur area cetak.</p><div id="area-stage"></div></div>
-<div><label class="check"><input type="checkbox" id="f-active"> Template aktif di editor</label>
+<div><div class="field"><label for="f-photo">Foto master (PNG/JPG/WebP, latar transparan disarankan)</label><div class="row"><input id="f-photo" type="file" accept="image/png,image/jpeg,image/webp"><select id="f-photo-side" aria-label="Sisi foto"><option>depan</option><option>belakang</option><option>samping</option></select></div></div>
+<label class="check"><input type="checkbox" id="f-active"> Template aktif di editor</label>
 <div class="field"><label for="f-colors">Warna resmi (satu per baris: nama #RRGGBB)</label><textarea id="f-colors" rows="4" placeholder="Hitam #16151F"></textarea></div>
 <div class="row"><div class="field"><label for="f-w">Lebar</label><input id="f-w" type="number" min="0" step="0.1"></div><div class="field"><label for="f-h">Tinggi</label><input id="f-h" type="number" min="0" step="0.1"></div></div>
 <div class="row"><div class="field"><label for="f-d">Tebal (opsional)</label><input id="f-d" type="number" min="0" step="0.1"></div><div class="field"><label for="f-unit">Satuan</label><select id="f-unit"><option>cm</option><option>mm</option></select></div></div>

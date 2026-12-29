@@ -63,10 +63,42 @@ function clipTo(area) {
   };
 }
 
+// Foto master diwarnai ulang tanpa mengubah bayangan: multiply warna, lalu kembalikan transparansi foto.
+const photoCache = new Map();
+function loadPhoto(src) {
+  if (!photoCache.has(src)) photoCache.set(src, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = root + src; }));
+  return photoCache.get(src);
+}
+function tinted(img, color) {
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = 'multiply'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+  return c;
+}
+async function drawPhoto(t) {
+  const img = await loadPhoto(t.photo[state.view] || Object.values(t.photo)[0]);
+  const s = Math.min(STAGE_SIZE / img.naturalWidth, STAGE_SIZE / img.naturalHeight);
+  const box = { width: img.naturalWidth * s, height: img.naturalHeight * s };
+  box.x = (STAGE_SIZE - box.width) / 2; box.y = (STAGE_SIZE - box.height) / 2;
+  productLayer.add(new Konva.Rect({ width: STAGE_SIZE, height: STAGE_SIZE, fill: '#ECE9DA' }));
+  productLayer.add(new Konva.Image({ image: state.color.toUpperCase() === '#F6F4E9' ? img : tinted(img, state.color), ...box }));
+  // Lipatan dan bayangan foto ikut menimpa desain agar terlihat menempel di material.
+  lightLayer.add(new Konva.Image({ image: img, ...box, opacity: 0.35, globalCompositeOperation: 'multiply', listening: false }));
+}
+
 function drawProduct() {
   const t = tpl();
   productLayer.destroyChildren(); lightLayer.destroyChildren(); guideLayer.destroyChildren();
   if (!t) return;
+  if (t.photo) {
+    drawPhoto(t).then(() => { productLayer.batchDraw(); lightLayer.batchDraw(); }).catch(() => { $('[data-template-note]').textContent = 'Foto master gagal dimuat.'; });
+    const a = t.printArea; const guide = { stroke: '#24B8BE', dash: [10, 8], strokeWidth: 2 };
+    guideLayer.add(a.kind === 'circle' ? new Konva.Circle({ x: a.x, y: a.y, radius: a.r, ...guide }) : new Konva.Rect({ x: a.x, y: a.y, width: a.w, height: a.h, ...guide }));
+    guideLayer.visible($('[data-toggle-area]').checked);
+    designGroup.clipFunc(clipTo(a));
+    return;
+  }
   productLayer.add(new Konva.Rect({ width: STAGE_SIZE, height: STAGE_SIZE, fill: '#ECE9DA' }));
   const b = t.body;
   const shadow = { shadowColor: '#16151F', shadowBlur: 40, shadowOpacity: 0.22, shadowOffset: { x: 0, y: 18 } };
@@ -192,7 +224,10 @@ function renderSide() {
     }
   }
   sel.value = state.product;
-  $('[data-template-note]').textContent = `Template sintetis ${productOf().template.version}, belum QC. Bentuk dan ukuran bukan spesifikasi resmi.`;
+  const tv = productOf().template;
+  $('[data-template-note]').textContent = tv.status === 'aktif' ? `Template ${tv.version}, lulus QC.`
+    : tv.status === 'foto-belum-qc' ? `Template foto ${tv.version}, belum lulus QC.`
+    : `Template sintetis ${tv.version}, belum QC. Bentuk dan ukuran bukan spesifikasi resmi.`;
   const views = $('[data-views]');
   views.replaceChildren(...tpl().views.map(v => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ' + (v === state.view ? '' : 'ghost'); b.textContent = v[0].toUpperCase() + v.slice(1);

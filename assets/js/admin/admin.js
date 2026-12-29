@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 import { applyTemplateEdit, summarizeEvents, QC_ITEMS } from './admin-model.js';
-import { templateFor, SYNTHETIC_TEMPLATES, STAGE_SIZE } from '../studio/templates.js';
+import { templateFor, SYNTHETIC_TEMPLATES, STAGE_SIZE, FULL_STAGE } from '../studio/templates.js';
 import { createEventQueue } from '../studio/events.js';
 
 const $ = s => document.querySelector(s);
@@ -24,7 +24,6 @@ function renderList() {
     const cells = [p.name, `P${p.priority}`, p.template.status, p.template.version || '—', p.template.qc, p.template.active === false ? 'nonaktif' : 'aktif'];
     cells.forEach(c => { const td = document.createElement('td'); td.textContent = c; tr.append(td); });
     const td = document.createElement('td'); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.textContent = 'Kelola';
-    b.disabled = !SYNTHETIC_TEMPLATES[p.template.shape];
     b.onclick = () => openProduct(p.slug); td.append(b); tr.append(td); return tr;
   }));
   $('[data-dirty]').hidden = JSON.stringify(products) === original;
@@ -43,10 +42,15 @@ function openProduct(slug) {
   $('[data-editor]').hidden = false;
   $('[data-editor-title]').textContent = `${current.name} · ${current.template.version} · QC ${current.template.qc}`;
   $('[data-sintetis]').hidden = current.template.status !== 'sintetis-uji';
-  const t = templateFor({ ...current, template: { ...current.template, active: true } });
+  pendingPhoto = null;
+  const t = templateFor({ ...current, template: { ...current.template, active: true, status: current.template.photo ? 'foto-belum-qc' : current.template.status } })
+    || { body: FULL_STAGE, printArea: { kind: 'rect', x: 350, y: 300, w: 300, h: 300 } };
+  $('[data-sintetis]').hidden = current.template.status !== 'sintetis-uji';
   layer.destroyChildren();
   const b = t.body;
-  layer.add(b.kind === 'circle' ? new Konva.Circle({ x: b.x, y: b.y, radius: b.r, fill: '#ECE9DA', stroke: '#16151F', strokeWidth: 2 }) : new Konva.Rect({ x: b.x, y: b.y, width: b.w, height: b.h, cornerRadius: b.r || 0, fill: '#ECE9DA', stroke: '#16151F', strokeWidth: 2 }));
+  if (t.photo) drawPhoto(root + (t.photo.depan || Object.values(t.photo)[0]));
+  else if (SYNTHETIC_TEMPLATES[current.template.shape]) layer.add(b.kind === 'circle' ? new Konva.Circle({ x: b.x, y: b.y, radius: b.r, fill: '#ECE9DA', stroke: '#16151F', strokeWidth: 2 }) : new Konva.Rect({ x: b.x, y: b.y, width: b.w, height: b.h, cornerRadius: b.r || 0, fill: '#ECE9DA', stroke: '#16151F', strokeWidth: 2 }));
+  else layer.add(new Konva.Text({ x: 0, y: 470, width: STAGE_SIZE, align: 'center', text: 'Unggah foto master untuk membuat template', fontSize: 34, fill: '#4A4858' }));
   const a = t.printArea;
   areaNode = a.kind === 'circle'
     ? new Konva.Circle({ x: a.x, y: a.y, radius: a.r, stroke: '#24B8BE', strokeWidth: 3, dash: [10, 6], fill: 'rgba(36,184,190,.12)', draggable: true })
@@ -65,15 +69,51 @@ function openProduct(slug) {
   $('[data-history]').replaceChildren(...(current.template.history || []).slice().reverse().map(h => { const li = document.createElement('li'); li.textContent = `${new Date(h.at).toLocaleString('id-ID')} · ${h.changes.join(', ')} · ${h.version}`; return li; }));
 }
 
+// Foto master lokal: tampil sebagai latar untuk mengatur area cetak, lalu diunduh sebagai templates/<slug>-<sisi>.png
+// untuk di-commit bersama products.json. Tidak diunggah ke server mana pun.
+let pendingPhoto = null;
+function drawPhoto(src) {
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(STAGE_SIZE / img.naturalWidth, STAGE_SIZE / img.naturalHeight);
+    const k = new Konva.Image({ image: img, width: img.naturalWidth * s, height: img.naturalHeight * s, x: (STAGE_SIZE - img.naturalWidth * s) / 2, y: (STAGE_SIZE - img.naturalHeight * s) / 2 });
+    layer.add(k); k.moveToBottom(); layer.draw();
+  };
+  img.src = src;
+}
+$('#f-photo')?.addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file || !current) return;
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const { validateUpload } = await import('../studio/validate.js');
+  const v = validateUpload({ bytes: head, size: file.size, name: file.name }, { maxBytes: CONFIG.maxUploadBytes });
+  if (!v.ok) { $('[data-msg]').textContent = v.errors[0]; return; }
+  const side = $('#f-photo-side').value;
+  const url = URL.createObjectURL(file);
+  layer.find('Text').forEach(n => n.destroy());
+  layer.find('Image').forEach(n => n.destroy());
+  drawPhoto(url);
+  pendingPhoto = { side, path: `templates/${current.slug}-${side}.png`, url };
+  $('[data-msg]').textContent = `Foto ${side} dimuat. Atur area cetak, lalu Terapkan. File akan diunduh sebagai ${pendingPhoto.path}.`;
+});
+async function downloadPhoto(p) {
+  const img = new Image(); img.src = p.url; await img.decode();
+  const s = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = p.path.split('/').pop(); a.click();
+}
+
 function readArea() {
   const sx = areaNode.scaleX(), sy = areaNode.scaleY(); const round = n => Math.round(n);
   if (areaNode.className === 'Circle') return { kind: 'circle', x: round(areaNode.x()), y: round(areaNode.y()), r: round(areaNode.radius() * sx) };
   return { kind: 'rect', x: round(areaNode.x()), y: round(areaNode.y()), w: round(areaNode.width() * sx), h: round(areaNode.height() * sy) };
 }
 
-$('[data-apply]').addEventListener('click', () => {
+$('[data-apply]').addEventListener('click', async () => {
   const edit = { active: $('#f-active').checked };
-  const before = templateFor({ ...current, template: { ...current.template, active: true } }).printArea;
+  const before = (templateFor({ ...current, template: { ...current.template, active: true, status: current.template.photo ? 'foto-belum-qc' : current.template.status } }) || {}).printArea;
   const area = readArea();
   if (JSON.stringify(area) !== JSON.stringify(before)) edit.printArea = area;
   const colorLines = $('#f-colors').value.split('\n').map(s => s.trim()).filter(Boolean);
@@ -84,9 +124,10 @@ $('[data-apply]').addEventListener('click', () => {
   if (JSON.stringify(dims) !== JSON.stringify(current.dimensions) && (dims || current.dimensions)) edit.dimensions = dims;
   const checks = [...document.querySelectorAll('[data-qc] input:checked')].map(c => c.value);
   edit.qc = { checks, approved: $('#f-approve').checked };
+  if (pendingPhoto) { edit.photo = { ...(current.template.photo || {}), [pendingPhoto.side]: pendingPhoto.path }; edit.printArea = area; }
   const r = applyTemplateEdit(products, current.slug, edit, { actor: 'admin-uji' });
   $('[data-msg]').textContent = r.ok ? `Diterapkan: ${r.changes.join(', ')}. Unduh products.json untuk ditinjau dan di-commit.` : r.error;
-  if (r.ok) { products = r.products; openProduct(current.slug); renderList(); }
+  if (r.ok) { if (pendingPhoto) await downloadPhoto(pendingPhoto); products = r.products; openProduct(current.slug); renderList(); }
 });
 
 $('[data-download]').addEventListener('click', async () => {

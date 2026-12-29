@@ -1,6 +1,6 @@
 // Logika pengelolaan template untuk admin (murni, bisa diuji). Admin menghasilkan perubahan data/products.json
 // yang ditinjau dan di-commit lewat GitHub; tidak ada penulisan langsung ke produksi dari browser.
-import { SYNTHETIC_TEMPLATES, STAGE_SIZE } from '../studio/templates.js';
+import { SYNTHETIC_TEMPLATES, STAGE_SIZE, FULL_STAGE } from '../studio/templates.js';
 
 const HEX = /^#[0-9A-F]{6}$/i;
 export const QC_ITEMS = Object.freeze([
@@ -15,7 +15,7 @@ function bumpVersion(v) {
 }
 
 export function validatePrintArea(shape, area) {
-  const body = SYNTHETIC_TEMPLATES[shape]?.body;
+  const body = shape === 'photo' ? FULL_STAGE : SYNTHETIC_TEMPLATES[shape]?.body;
   if (!body) return 'Bentuk template tidak dikenal.';
   if (!area || !['rect', 'circle'].includes(area.kind)) return 'Jenis area cetak tidak valid.';
   const nums = area.kind === 'circle' ? [area.x, area.y, area.r] : [area.x, area.y, area.w, area.h];
@@ -35,8 +35,15 @@ export function applyTemplateEdit(products, slug, edit, { actor = 'admin', now =
   if (!p) return { ok: false, error: 'Produk tidak ditemukan.' };
   const t = p.template;
   const changes = [];
+  if (edit.photo) {
+    // Foto master per sisi; file disimpan di templates/ dan di-commit bersama products.json.
+    const sides = Object.entries(edit.photo);
+    if (!sides.length || !sides.every(([side, path]) => ['depan', 'belakang', 'samping'].includes(side) && /^templates\/[a-z0-9-]+\.(png|webp|jpg)$/.test(path))) return { ok: false, error: 'Foto master harus berupa file di folder templates/.' };
+    t.photo = edit.photo; t.status = 'foto-belum-qc'; t.qc = 'belum'; changes.push('foto master');
+    if (!edit.printArea && !t.printArea) return { ok: false, error: 'Atur area cetak pada foto master.' };
+  }
   if (edit.printArea) {
-    const err = validatePrintArea(t.shape, edit.printArea);
+    const err = validatePrintArea(t.photo ? 'photo' : t.shape, edit.printArea);
     if (err) return { ok: false, error: err };
     t.printArea = edit.printArea; changes.push('area cetak');
   }
@@ -56,9 +63,11 @@ export function applyTemplateEdit(products, slug, edit, { actor = 'admin', now =
     if (edit.qc.approved && !complete) return { ok: false, error: 'Semua butir QC wajib dicentang sebelum disetujui.' };
     if (edit.qc.approved && t.status === 'sintetis-uji') return { ok: false, error: 'Template sintetis tidak bisa lulus QC. Unggah aset master resmi terlebih dahulu.' };
     t.qc = edit.qc.approved ? 'lulus' : complete ? 'siap-ditinjau' : 'belum'; t.qc_checks = checks; changes.push('QC');
+    if (t.qc === 'lulus' && t.status === 'foto-belum-qc') t.status = 'aktif';
   }
   if (!changes.length) return { ok: false, error: 'Tidak ada perubahan.' };
-  if (edit.printArea) { t.version = bumpVersion(t.version); if (t.qc === 'lulus') t.qc = 'belum'; }
+  if (edit.printArea || edit.photo) { t.version = t.photo && !/^v-/.test(t.version || '') ? 'v-0.1' : bumpVersion(t.version); if (t.qc === 'lulus') t.qc = 'belum'; }
+  if (t.photo) t.status = t.qc === 'lulus' ? 'aktif' : 'foto-belum-qc';
   t.history = [...(t.history || []), { at: now().toISOString(), by: actor, changes, version: t.version }].slice(-20);
   return { ok: true, products: list, product: p, changes };
 }

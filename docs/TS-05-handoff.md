@@ -12,6 +12,7 @@ Disiapkan 29 Des 2026 karena push dari sesi Claude ditolak (403 di tautan GitHub
 2. `dde6410` editor 3D (Three.js, GLB, UV), admin template, struktur data konsumen
 3. `a85b1eb` uji browser e2e (desktop dan ponsel), minta penawaran, checklist aset
 4. dokumen serah terima ini dan perbaikan akhir baris CSV
+5. template foto master, kelola riwayat mockup (23 tes)
 
 ## Cara push (pilih satu)
 **A. Dari bundle (riwayat commit utuh):**
@@ -59,7 +60,7 @@ Lalu buka draft PR `ts05/mockup-studio-foundation` → `main`. Isi deskripsi ada
 - Gateway TS-02 (draft PR #63, terpisah): `migrations-on-approval/20261229_mockup_registration.sql`, dijalankan hanya setelah persetujuan Owner dan TS-02.
 
 ## Hasil pengujian (29 Des 2026)
-- `npm test`: 22/22 lulus (registrasi, validasi file, watermark, riwayat, event, produk, template, model GLB, admin).
+- `npm test`: 23/23 lulus (registrasi, validasi file, watermark, riwayat, event, produk, template, model GLB, admin).
 - `npm run check-pages`: halaman sesuai sumber.
 - Model GLB: terbaca oleh GLTFLoader Three.js (diuji di Node).
 - Uji browser `tests/e2e/studio.e2e.mjs` (Chromium desktop dan Pixel 7): **belum pernah dijalankan** karena sesi tidak punya browser; akan jalan di job CI `e2e` setelah push.

@@ -41,3 +41,15 @@ test('ringkasan statistik menandai data simulasi', () => {
   const s = summarizeEvents([{ type: 'mockup_created', product_id: 'pin', data_kind: 'simulasi' }, { type: 'mockup_downloaded', product_id: 'pin', data_kind: 'simulasi' }]);
   assert.equal(s.simulated, 2); assert.equal(s.downloadRate, 1); assert.equal(s.byProduct.pin, 2);
 });
+
+test('foto master membuat template foto yang bisa dibuka editor dan baru aktif setelah QC', () => {
+  const r = applyTemplateEdit(products, 'vest-american-drill', { photo: { depan: 'templates/vest-american-drill-depan.png' }, printArea: { kind: 'rect', x: 380, y: 300, w: 240, h: 200 } });
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.product.template.status, 'foto-belum-qc');
+  const t = templateFor(r.product);
+  assert.deepEqual(t.views, ['depan']); assert.ok(t.photo);
+  const qc = applyTemplateEdit(r.products, 'vest-american-drill', { qc: { checks: QC_ITEMS, approved: true } });
+  assert.equal(qc.ok, true, qc.error);
+  assert.equal(qc.product.template.status, 'aktif');
+  assert.equal(applyTemplateEdit(products, 'kaos', { photo: { depan: '../etc/x.png' }, printArea: { kind: 'rect', x: 1, y: 1, w: 30, h: 30 } }).ok, false);
+});

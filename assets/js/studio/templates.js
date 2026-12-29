@@ -50,9 +50,15 @@ export const SYNTHETIC_TEMPLATES = {
   }
 };
 
+// Status yang boleh dibuka editor. 'foto-belum-qc' = template dari foto master Owner yang belum lulus QC.
+export const EDITABLE_STATUSES = ['sintetis-uji', 'foto-belum-qc', 'aktif'];
+export const FULL_STAGE = { kind: 'rect', x: 0, y: 0, w: STAGE_SIZE, h: STAGE_SIZE, r: 0 };
+
 export function templateFor(product) {
   const t = product?.template;
-  if (!t || !['sintetis-uji', 'aktif'].includes(t.status) || t.active === false) return null;
+  if (!t || !EDITABLE_STATUSES.includes(t.status) || t.active === false) return null;
+  // Template foto: foto master per sisi (PNG berlatar transparan disarankan) memenuhi kanvas, area cetak dari admin.
+  if (t.photo && t.printArea) return { views: Object.keys(t.photo), body: FULL_STAGE, hardware: [], printArea: t.printArea, photo: t.photo };
   const base = SYNTHETIC_TEMPLATES[t.shape];
   if (!base) return null;
   // Area cetak dari admin (data/products.json) menggantikan bawaan template.
