@@ -1,0 +1,30 @@
+{
+  "schema": "ts05.products.v1",
+  "note": "Dimensi, warna dan bahan sengaja null sampai dikonfirmasi Owner. Template 'sintetis-uji' hanya untuk menguji editor dan bukan bentuk atau ukuran resmi.",
+  "products": [
+    {"slug":"vest-american-drill","name":"Vest American Drill","priority":1,"category":"Apparel","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"vest-ripstop","name":"Vest Ripstop","priority":1,"category":"Apparel","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"lanyard","name":"Lanyard","priority":1,"category":"Aksesori identitas","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"sintetis-uji","version":"uji-0.1","qc":"belum","shape":"strap"}},
+    {"slug":"id-card","name":"ID Card","priority":1,"category":"Aksesori identitas","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"sintetis-uji","version":"uji-0.1","qc":"belum","shape":"card"}},
+    {"slug":"keychain-akrilik","name":"Keychain akrilik","priority":1,"category":"Souvenir","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"sintetis-uji","version":"uji-0.1","qc":"belum","shape":"tag"}},
+    {"slug":"keychain-carabiner","name":"Keychain carabiner","priority":1,"category":"Souvenir","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"pin","name":"Pin","priority":1,"category":"Souvenir","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"sintetis-uji","version":"uji-0.1","qc":"belum","shape":"round"}},
+    {"slug":"pin-akrilik","name":"Pin akrilik","priority":1,"category":"Souvenir","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"kaos","name":"Kaos","priority":2,"category":"Apparel","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"jersey","name":"Jersey","priority":2,"category":"Apparel","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"totebag","name":"Totebag","priority":2,"category":"Tas","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"string-bag","name":"String Bag","priority":2,"category":"Tas","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"mug","name":"Mug","priority":2,"category":"Drinkware","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"tumbler","name":"Tumbler","priority":2,"category":"Drinkware","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"notebook","name":"Notebook","priority":2,"category":"Alat tulis","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"plakat-akrilik","name":"Plakat akrilik","priority":2,"category":"Penghargaan","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"slayer-satin","name":"Slayer satin","priority":2,"category":"Aksesori","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"kipas-uchiwa","name":"Kipas Uchiwa","priority":3,"category":"Souvenir","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"sticker-custom","name":"Sticker custom","priority":3,"category":"Sticker","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"sticker-pack-a5","name":"Sticker Pack A5","priority":3,"category":"Sticker","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"sticker-pack-a6","name":"Sticker Pack A6","priority":3,"category":"Sticker","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"banner-280","name":"Banner 280 gsm","priority":3,"category":"Banner","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"banner-330","name":"Banner 330 gsm","priority":3,"category":"Banner","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}},
+    {"slug":"banner-440","name":"Banner 440 gsm","priority":3,"category":"Banner","official_product_id":null,"dimensions":null,"colors":null,"template":{"status":"butuh-aset","version":null,"qc":"belum"}}
+  ]
+}
