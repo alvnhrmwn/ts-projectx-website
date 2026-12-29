@@ -274,6 +274,7 @@ document.addEventListener('click', async e => {
   if (act === 'down' && i > 0) { [list[i], list[i - 1]] = [list[i - 1], list[i]]; change(); }
   if (act === 'toggle3d') { if (panel3d.hidden) await open3d(); else close3d(); }
   if (act === 'save') await save();
+  if (act === 'quote') await requestQuote();
   if (act === 'download') await download();
 });
 document.addEventListener('keydown', e => {
@@ -315,6 +316,22 @@ async function download() {
   a.href = URL.createObjectURL(blob); a.download = `TS-PROJECTX-preview-${state.product}-${state.view}.png`;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   log('mockup_downloaded', { product_id: state.product, template_version: productOf().template.version, view: state.view });
+}
+
+// Permintaan penawaran: simpan proyek, lalu buka WhatsApp admin dengan pesan berisi produk dan ID mockup.
+// Gambar tidak dikirim otomatis; konsumen melampirkan preview yang diunduh. Harga hanya dari admin (Pricing Engine).
+async function requestQuote() {
+  await save();
+  const note = $('[data-quote-note]');
+  const msg = `Halo TS PROJECTX, saya ingin minta penawaran untuk ${productOf().name}. ID mockup: ${state.id.slice(0, 8)}. Preview akan saya lampirkan.`;
+  log('quote_requested', { product_id: state.product, template_version: productOf().template.version });
+  note.hidden = false;
+  if (/^62\d{8,13}$/.test(CONFIG.whatsappAdmin)) {
+    note.textContent = 'Membuka WhatsApp admin. Lampirkan file preview yang sudah diunduh.';
+    location.href = `https://wa.me/${CONFIG.whatsappAdmin}?text=${encodeURIComponent(msg)}`;
+  } else {
+    note.textContent = 'Nomor WhatsApp admin belum dikonfigurasi di lingkungan ini. Mockup sudah tersimpan; permintaan penawaran tercatat sebagai uji.';
+  }
 }
 
 // ---------- 3D ----------

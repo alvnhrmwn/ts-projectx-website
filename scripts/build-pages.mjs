@@ -144,7 +144,8 @@ ${[1, 2, 3].map(n => `<section class="section"><div class="wrap"><div class="eye
 <button class="btn sm ghost" data-act="undo" type="button" disabled>Undo</button><button class="btn sm ghost" data-act="redo" type="button" disabled>Redo</button>
 <label class="check" style="margin-left:8px"><input type="checkbox" data-toggle-area checked> Area cetak</label>
 <span class="spacer"></span><span class="hint" data-save-state></span>
-<button class="btn sm teal" data-act="toggle3d" type="button" hidden>Tampilan 3D</button><button class="btn sm ghost" data-act="save" type="button">Simpan</button><button class="btn sm" data-act="download" type="button">Unduh preview</button></div>
+<button class="btn sm teal" data-act="toggle3d" type="button" hidden>Tampilan 3D</button><button class="btn sm ghost" data-act="save" type="button">Simpan</button><button class="btn sm" data-act="download" type="button">Unduh preview</button><button class="btn sm teal" data-act="quote" type="button">Minta penawaran</button></div>
+<p class="hint" data-quote-note hidden style="padding:8px 16px"></p>
 <div class="stage-wrap"><div id="stage"></div></div>
 <div class="stage3d" data-3d hidden><div class="toolbar"><span class="hint" data-3d-note></span><span class="spacer"></span>
 <button class="btn sm ghost" data-view3d="depan" type="button">Depan</button><button class="btn sm ghost" data-view3d="samping" type="button">Samping</button><button class="btn sm ghost" data-view3d="belakang" type="button">Belakang</button><button class="btn sm ghost" data-view3d="miring" type="button">Miring</button>
