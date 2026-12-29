@@ -17,14 +17,29 @@ export const SYNTHETIC_TEMPLATES = {
     views: ['depan', 'belakang'],
     body: { kind: 'rect', x: 230, y: 150, w: 540, h: 780, r: 34 },
     hardware: [{ kind: 'slot', x: 440, y: 185, w: 120, h: 22 }],
-    printArea: { kind: 'rect', x: 262, y: 230, w: 476, h: 668 }
+    printArea: { kind: 'rect', x: 280, y: 240, w: 440, h: 664 }
   },
   tag: {
     views: ['depan', 'belakang'],
     body: { kind: 'rect', x: 280, y: 260, w: 440, h: 560, r: 60 },
     hardware: [{ kind: 'ring', x: 500, y: 190, r: 70, stroke: 12 }],
-    printArea: { kind: 'rect', x: 310, y: 300, w: 380, h: 490 },
+    printArea: { kind: 'rect', x: 315, y: 300, w: 370, h: 485 },
     gloss: true
+  },
+  // Produk silinder: area cetak dibuka menjadi persegi panjang lebar (membungkus badan di 3D).
+  'wrap-mug': {
+    views: ['depan'],
+    body: { kind: 'rect', x: 60, y: 330, w: 880, h: 340, r: 20 },
+    hardware: [],
+    printArea: { kind: 'rect', x: 80, y: 380, w: 840, h: 240 },
+    unrolled: true
+  },
+  'wrap-tumbler': {
+    views: ['depan'],
+    body: { kind: 'rect', x: 120, y: 310, w: 760, h: 380, r: 20 },
+    hardware: [],
+    printArea: { kind: 'rect', x: 150, y: 355, w: 700, h: 290 },
+    unrolled: true
   },
   round: {
     views: ['depan'],
@@ -36,8 +51,12 @@ export const SYNTHETIC_TEMPLATES = {
 };
 
 export function templateFor(product) {
-  if (product?.template?.status !== 'sintetis-uji') return null;
-  return SYNTHETIC_TEMPLATES[product.template.shape] || null;
+  const t = product?.template;
+  if (!t || !['sintetis-uji', 'aktif'].includes(t.status) || t.active === false) return null;
+  const base = SYNTHETIC_TEMPLATES[t.shape];
+  if (!base) return null;
+  // Area cetak dari admin (data/products.json) menggantikan bawaan template.
+  return t.printArea ? { ...base, printArea: t.printArea } : base;
 }
 
 // Apakah titik pusat objek berada di dalam area cetak (dipakai untuk peringatan di luar area cetak).

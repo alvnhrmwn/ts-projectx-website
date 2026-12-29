@@ -14,7 +14,7 @@ const NAV = [
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-function page({ file, title, description, body, scripts = [] }) {
+function page({ file, title, description, body, scripts = [], noindex = false }) {
   const depth = file.split('/').length - 1;
   const r = depth ? '../'.repeat(depth) : '';
   const nav = NAV.map(([href, label]) => `<a href="${r}${href}"${href === file ? ' aria-current="page"' : ''}>${label}</a>`).join('');
@@ -22,7 +22,7 @@ function page({ file, title, description, body, scripts = [] }) {
   return `<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | TS PROJECTX</title><meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#F6F4E9"><link rel="stylesheet" href="${r}assets/css/ts.css">
+<meta name="theme-color" content="#F6F4E9">${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}<link rel="stylesheet" href="${r}assets/css/ts.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.onrender.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 </head><body>
 <a class="skip" href="#isi">Lewati ke isi</a>
@@ -144,11 +144,35 @@ ${[1, 2, 3].map(n => `<section class="section"><div class="wrap"><div class="eye
 <button class="btn sm ghost" data-act="undo" type="button" disabled>Undo</button><button class="btn sm ghost" data-act="redo" type="button" disabled>Redo</button>
 <label class="check" style="margin-left:8px"><input type="checkbox" data-toggle-area checked> Area cetak</label>
 <span class="spacer"></span><span class="hint" data-save-state></span>
-<button class="btn sm ghost" data-act="save" type="button">Simpan</button><button class="btn sm" data-act="download" type="button">Unduh preview</button></div>
+<button class="btn sm teal" data-act="toggle3d" type="button" hidden>Tampilan 3D</button><button class="btn sm ghost" data-act="save" type="button">Simpan</button><button class="btn sm" data-act="download" type="button">Unduh preview</button></div>
 <div class="stage-wrap"><div id="stage"></div></div>
+<div class="stage3d" data-3d hidden><div class="toolbar"><span class="hint" data-3d-note></span><span class="spacer"></span>
+<button class="btn sm ghost" data-view3d="depan" type="button">Depan</button><button class="btn sm ghost" data-view3d="samping" type="button">Samping</button><button class="btn sm ghost" data-view3d="belakang" type="button">Belakang</button><button class="btn sm ghost" data-view3d="miring" type="button">Miring</button>
+<button class="btn sm ghost" data-zoom="0.85" type="button" aria-label="Perbesar">+</button><button class="btn sm ghost" data-zoom="1.18" type="button" aria-label="Perkecil">−</button>
+<button class="btn sm" data-act3d="download" type="button">Unduh 3D</button><button class="btn sm ghost" data-act3d="close" type="button">Kembali ke 2D</button></div>
+<div class="canvas3d" data-3d-canvas></div><p class="hint" style="padding:8px 16px">Putar dengan menyeret, perbesar dengan cubit atau scroll. Preview bertanda air, bukan file produksi.</p></div>
 <p class="hint" style="padding:8px 16px">Preview bertanda air, bukan file produksi final. Artwork Anda tidak diubah selain posisi, ukuran, rotasi dan urutan yang Anda atur.</p></div>
 </div></section>` },
 
+  { file: 'admin/index.html', title: 'Admin Mockup Studio', description: 'Pengelolaan template dan statistik TS Mockup Studio.', scripts: ['vendor/konva-9.3.22.min.js?classic', 'assets/js/admin/admin.js'], noindex: true,
+    body: r => `<section class="wrap" id="admin" data-root="${r}" style="padding:40px 0">
+<div class="eyebrow">Admin · lingkungan UJI</div><h1 style="font-size:clamp(28px,4vw,48px)">Admin Mockup Studio</h1>
+<div class="note">Halaman ini mengelola data template secara lokal dan menghasilkan products.json untuk ditinjau lewat GitHub. Akses admin produksi memakai login terpisah dari konsumen (rencana: login dashboard gateway dengan MFA) dan aktif setelah disetujui Owner.</div>
+<div class="seg" style="margin:20px 0"><button class="btn sm on" data-tab="templates" type="button">Template</button><button class="btn sm ghost" data-tab="stats" type="button">Statistik</button><button class="btn sm ghost" data-tab="consumers" type="button">Konsumen</button></div>
+<div data-pane="templates"><p data-dirty hidden class="note ok">Ada perubahan yang belum diunduh. <button class="btn sm" type="button" data-download>Unduh products.json</button></p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Produk</th><th>Prioritas</th><th>Status</th><th>Versi</th><th>QC</th><th>Aktif</th><th></th></tr></thead><tbody data-products></tbody></table></div>
+<div class="card" data-editor hidden style="margin-top:20px"><h3 data-editor-title></h3><p class="note" data-sintetis>Template sintetis: bentuk dan ukuran bukan spesifikasi resmi, dan tidak bisa lulus QC sebelum aset master Owner tersedia.</p>
+<div class="grid g2"><div><p class="hint">Seret dan ubah ukuran kotak biru untuk mengatur area cetak.</p><div id="area-stage"></div></div>
+<div><label class="check"><input type="checkbox" id="f-active"> Template aktif di editor</label>
+<div class="field"><label for="f-colors">Warna resmi (satu per baris: nama #RRGGBB)</label><textarea id="f-colors" rows="4" placeholder="Hitam #16151F"></textarea></div>
+<div class="row"><div class="field"><label for="f-w">Lebar</label><input id="f-w" type="number" min="0" step="0.1"></div><div class="field"><label for="f-h">Tinggi</label><input id="f-h" type="number" min="0" step="0.1"></div></div>
+<div class="row"><div class="field"><label for="f-d">Tebal (opsional)</label><input id="f-d" type="number" min="0" step="0.1"></div><div class="field"><label for="f-unit">Satuan</label><select id="f-unit"><option>cm</option><option>mm</option></select></div></div>
+<fieldset><legend>QC</legend><div data-qc></div><label class="check"><input type="checkbox" id="f-approve"> Setujui template (QC lulus)</label></fieldset>
+<button class="btn" type="button" data-apply>Terapkan perubahan</button><p class="hint" data-msg aria-live="polite"></p>
+<div class="panel-title" style="margin-top:16px">Riwayat versi</div><ol class="hint" data-history></ol></div></div></div></div>
+<div data-pane="stats" hidden><div data-stats></div></div>
+<div data-pane="consumers" hidden><p>Data konsumen terverifikasi tersimpan di gateway (skema <code>mockup</code>, draft PR #63) dan diteruskan ke CRM ERP setelah kontrak INT-CRM aktif. Halaman ini akan menampilkan data sesuai hak akses setelah API admin disetujui. Struktur data: personal, organisasi dan bisnis, satu nomor satu identitas kontak.</p><p><a class="btn ghost" href="${r}studio/editor.html">Buat mockup atas nama konsumen</a></p></div>
+</section>` },
   { file: 'akun.html', title: 'Akun & riwayat mockup', description: 'Riwayat mockup TS Mockup Studio.', scripts: ['assets/js/account.js'],
     body: r => `<section class="wrap" style="padding:56px 0"><div class="eyebrow">Akun</div><h1 style="font-size:clamp(32px,4.5vw,56px)">Riwayat mockup</h1>
 <p>Proyek tersimpan di perangkat ini. Sinkronisasi ke akun lintas perangkat aktif setelah layanan akun disetujui.</p><div id="projects" class="grid g3"></div>

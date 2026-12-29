@@ -7,6 +7,7 @@ import { makeEvent, createEventQueue } from './events.js';
 import { readSession } from './session.js';
 import { saveProject, loadProject } from './project-store.js';
 import { STAGE_SIZE, TEST_COLORS, templateFor, insidePrintArea } from './templates.js';
+import { webglAvailable } from './viewer3d-support.js';
 
 const $ = s => document.querySelector(s);
 const root = document.getElementById('studio').dataset.root;
@@ -18,6 +19,7 @@ const queue = createEventQueue(localStorage);
 const log = (type, props = {}) => queue.add(makeEvent(type, props, { environment: CONFIG.environment }));
 
 const { products } = await (await fetch(root + 'data/products.json')).json();
+const { models } = await (await fetch(root + 'data/models.json')).json().catch(() => ({ models: [] }));
 const editable = products.filter(p => templateFor(p));
 
 // ---------- state ----------
@@ -154,12 +156,13 @@ function change() {
   history.push(snapshot());
   $('[data-save-state]').textContent = 'Belum disimpan';
   updateUndo();
-  render();
+  render().then(refresh3d);
 }
 
 function updateUndo() {
   $('[data-act=undo]').disabled = !history.canUndo;
   $('[data-act=redo]').disabled = !history.canRedo;
+  const btn3d = $('[data-act=toggle3d]'); if (btn3d) btn3d.hidden = !modelOf();
 }
 
 function restore(json) {
@@ -223,6 +226,7 @@ function renderLayers() {
 // ---------- actions ----------
 $('#product').addEventListener('change', e => {
   state.product = e.target.value; state.view = 'depan'; state.views = {}; selectedId = null;
+  if (!panel3d.hidden) close3d();
   log('product_viewed', { product_id: state.product, template_version: productOf().template.version });
   change();
 });
@@ -268,6 +272,7 @@ document.addEventListener('click', async e => {
   if (act === 'del' && i >= 0) { list.splice(i, 1); selectedId = null; change(); }
   if (act === 'up' && i >= 0 && i < list.length - 1) { [list[i], list[i + 1]] = [list[i + 1], list[i]]; change(); }
   if (act === 'down' && i > 0) { [list[i], list[i - 1]] = [list[i - 1], list[i]]; change(); }
+  if (act === 'toggle3d') { if (panel3d.hidden) await open3d(); else close3d(); }
   if (act === 'save') await save();
   if (act === 'download') await download();
 });
@@ -311,6 +316,73 @@ async function download() {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   log('mockup_downloaded', { product_id: state.product, template_version: productOf().template.version, view: state.view });
 }
+
+// ---------- 3D ----------
+// Desain 2D dipakai langsung sebagai tekstur area cetak model 3D, jadi artwork tidak diolah ulang.
+let viewer = null;
+const panel3d = $('[data-3d]');
+const modelOf = () => models.find(m => m.slug === state.product);
+
+async function printCanvas(view, size = 2048) {
+  const prev = state.view;
+  if (view !== prev) { state.view = view; await render(); }
+  const a = tpl().printArea;
+  const s = stage.scaleX();
+  const box = a.kind === 'circle' ? { x: a.x - a.r, y: a.y - a.r, w: a.r * 2, h: a.r * 2 } : { x: a.x, y: a.y, w: a.w, h: a.h };
+  transformer.nodes([]);
+  const ratio = size / (Math.max(box.w, box.h) * s);
+  const art = designLayer.toCanvas({ x: box.x * s, y: box.y * s, width: box.w * s, height: box.h * s, pixelRatio: ratio });
+  const out = document.createElement('canvas'); out.width = art.width; out.height = art.height;
+  const ctx = out.getContext('2d'); ctx.fillStyle = state.color; ctx.fillRect(0, 0, out.width, out.height); ctx.drawImage(art, 0, 0);
+  if (view !== prev) { state.view = prev; await render(); } else select(selectedId);
+  return out;
+}
+
+async function refresh3d() {
+  if (!viewer || panel3d.hidden) return;
+  const m = modelOf();
+  viewer.setColor(state.color);
+  viewer.setArtwork(m.printMesh, await printCanvas('depan'));
+  if (m.backMesh && tpl().views.includes('belakang')) viewer.setArtwork(m.backMesh, await printCanvas('belakang'));
+}
+
+async function open3d() {
+  const note = $('[data-3d-note]');
+  const m = modelOf();
+  panel3d.hidden = false; $('.stage-wrap').hidden = true;
+  if (!m) { note.textContent = 'Model 3D untuk produk ini belum tersedia. Gunakan tampilan 2D.'; return; }
+  if (!webglAvailable()) { note.textContent = 'Perangkat ini tidak mendukung tampilan 3D. Tampilan 2D tetap bisa dipakai.'; return; }
+  note.textContent = `Model 3D sintetis ${m.version}, belum QC. Bentuk dan ukuran bukan spesifikasi resmi.`;
+  try {
+    const { createViewer } = await import('./viewer3d.js');
+    viewer?.dispose();
+    viewer = createViewer($('[data-3d-canvas]'), { onError: () => { note.textContent = 'Tampilan 3D berhenti. Muat ulang halaman atau gunakan 2D.'; } });
+    await viewer.load(root + m.file, { wrap: Boolean(tpl().unrolled) });
+    await refresh3d();
+    log('product_viewed', { product_id: state.product, template_version: m.version, mode: '3d' });
+  } catch { note.textContent = 'Model 3D gagal dimuat. Tampilan 2D tetap bisa dipakai.'; }
+}
+
+function close3d() {
+  viewer?.dispose(); viewer = null;
+  panel3d.hidden = true; $('.stage-wrap').hidden = false;
+}
+
+panel3d?.addEventListener('click', async e => {
+  const v = e.target.closest('[data-view3d]')?.dataset.view3d;
+  if (v && viewer) viewer.setView(v);
+  const z = e.target.closest('[data-zoom]')?.dataset.zoom;
+  if (z && viewer) viewer.zoom(Number(z));
+  if (e.target.closest('[data-act3d=download]') && viewer) {
+    const c = viewer.snapshot(2048);
+    drawWatermark(c.getContext('2d'), c.width, c.height, { text: CONFIG.watermarkText });
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `TS-PROJECTX-preview-3d-${state.product}.png`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    log('mockup_downloaded', { product_id: state.product, template_version: modelOf()?.version, mode: '3d' });
+  }
+  if (e.target.closest('[data-act3d=close]')) close3d();
+});
 
 // ---------- start ----------
 const openId = decodeURIComponent(location.hash.slice(1));

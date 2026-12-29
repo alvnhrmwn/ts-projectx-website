@@ -30,8 +30,13 @@
 <button class="btn sm ghost" data-act="undo" type="button" disabled>Undo</button><button class="btn sm ghost" data-act="redo" type="button" disabled>Redo</button>
 <label class="check" style="margin-left:8px"><input type="checkbox" data-toggle-area checked> Area cetak</label>
 <span class="spacer"></span><span class="hint" data-save-state></span>
-<button class="btn sm ghost" data-act="save" type="button">Simpan</button><button class="btn sm" data-act="download" type="button">Unduh preview</button></div>
+<button class="btn sm teal" data-act="toggle3d" type="button" hidden>Tampilan 3D</button><button class="btn sm ghost" data-act="save" type="button">Simpan</button><button class="btn sm" data-act="download" type="button">Unduh preview</button></div>
 <div class="stage-wrap"><div id="stage"></div></div>
+<div class="stage3d" data-3d hidden><div class="toolbar"><span class="hint" data-3d-note></span><span class="spacer"></span>
+<button class="btn sm ghost" data-view3d="depan" type="button">Depan</button><button class="btn sm ghost" data-view3d="samping" type="button">Samping</button><button class="btn sm ghost" data-view3d="belakang" type="button">Belakang</button><button class="btn sm ghost" data-view3d="miring" type="button">Miring</button>
+<button class="btn sm ghost" data-zoom="0.85" type="button" aria-label="Perbesar">+</button><button class="btn sm ghost" data-zoom="1.18" type="button" aria-label="Perkecil">−</button>
+<button class="btn sm" data-act3d="download" type="button">Unduh 3D</button><button class="btn sm ghost" data-act3d="close" type="button">Kembali ke 2D</button></div>
+<div class="canvas3d" data-3d-canvas></div><p class="hint" style="padding:8px 16px">Putar dengan menyeret, perbesar dengan cubit atau scroll. Preview bertanda air, bukan file produksi.</p></div>
 <p class="hint" style="padding:8px 16px">Preview bertanda air, bukan file produksi final. Artwork Anda tidak diubah selain posisi, ukuran, rotasi dan urutan yang Anda atur.</p></div>
 </div></section></main>
 <footer class="site-foot"><div class="wrap"><div><strong>TS PROJECTX</strong> · Secang, Kabupaten Magelang, Jawa Tengah</div>

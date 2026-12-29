@@ -1,0 +1,48 @@
+{
+ "schema": "ts05.models.v1",
+ "note": "Model GLB sintetis dari scripts/make-synthetic-models.mjs untuk menguji alur 3D. Bentuk dan ukuran bukan spesifikasi TS. Ganti dengan model master Blender (mesh 'body' dan 'print' ber-UV 0..1) setelah aset Owner tersedia.",
+ "models": [
+  {
+   "slug": "id-card",
+   "file": "models/id-card-uji.glb",
+   "printMesh": "print",
+   "backMesh": "print_back",
+   "status": "sintetis-uji",
+   "version": "uji-0.1",
+   "dimensions": null
+  },
+  {
+   "slug": "keychain-akrilik",
+   "file": "models/keychain-akrilik-uji.glb",
+   "printMesh": "print",
+   "backMesh": "print_back",
+   "status": "sintetis-uji",
+   "version": "uji-0.1",
+   "dimensions": null
+  },
+  {
+   "slug": "pin",
+   "file": "models/pin-uji.glb",
+   "printMesh": "print",
+   "status": "sintetis-uji",
+   "version": "uji-0.1",
+   "dimensions": null
+  },
+  {
+   "slug": "mug",
+   "file": "models/mug-uji.glb",
+   "printMesh": "print",
+   "status": "sintetis-uji",
+   "version": "uji-0.1",
+   "dimensions": null
+  },
+  {
+   "slug": "tumbler",
+   "file": "models/tumbler-uji.glb",
+   "printMesh": "print",
+   "status": "sintetis-uji",
+   "version": "uji-0.1",
+   "dimensions": null
+  }
+ ]
+}
