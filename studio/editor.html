@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor Mockup | TS PROJECTX</title><meta name="description" content="Editor mockup 2D TS Mockup Studio.">
+<meta name="theme-color" content="#F6F4E9"><link rel="stylesheet" href="../assets/css/ts.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.onrender.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+</head><body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<div class="env-banner" data-env-banner hidden>Lingkungan UJI: data di halaman ini sintetis dan tidak dikirim ke sistem produksi.</div>
+<header class="site-head"><div class="wrap"><a class="brand" href="../index.html">TS PROJECTX<span>.</span></a>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="Navigasi utama"><a href="../index.html">Beranda</a><a href="../katalog.html">Katalog</a><a href="../portofolio.html">Portofolio</a><a href="../studio/index.html">Mockup Studio</a><a href="../paket-event.html">Paket Event</a><a href="../partnership.html">Partnership</a><a href="../kontak.html">Kontak</a></nav></div></header>
+<main id="isi"><section class="studio" id="studio" data-root="../"><div class="studio-gate" data-gate hidden><div class="wrap" style="padding:56px 0"><h2>Akses Studio perlu verifikasi</h2><p>Daftar dan verifikasi nomor WhatsApp Anda terlebih dahulu.</p><a class="btn" href="../studio/index.html">Daftar akses</a></div></div>
+<div class="studio-app" data-app hidden>
+<aside class="studio-side">
+<div class="panel"><label for="product">Produk</label><select id="product"></select><p class="hint" data-template-note></p>
+<div class="seg" data-views role="group" aria-label="Sisi produk"></div></div>
+<div class="panel"><div class="panel-title">Tambah</div>
+<label class="btn sm ghost upload"><input type="file" id="upload" accept="image/png,image/jpeg,image/webp" hidden>Unggah artwork</label>
+<button class="btn sm ghost" data-add="text" type="button">Teks</button><button class="btn sm ghost" data-add="rect" type="button">Kotak</button><button class="btn sm ghost" data-add="circle" type="button">Lingkaran</button>
+<div class="err" data-upload-err></div></div>
+<div class="panel"><div class="panel-title">Warna produk</div><div class="swatches" data-product-colors></div><p class="hint">Warna produk uji. Pilihan warna resmi menunggu data Owner.</p></div>
+<div class="panel" data-props hidden><div class="panel-title">Objek terpilih</div>
+<label for="p-color">Warna</label><input id="p-color" type="color">
+<label for="p-text" data-text-only>Teks</label><input id="p-text" type="text" data-text-only>
+<label for="p-rot">Rotasi</label><input id="p-rot" type="range" min="-180" max="180">
+<div class="btnrow"><button class="btn sm ghost" data-act="up" type="button">Naik</button><button class="btn sm ghost" data-act="down" type="button">Turun</button><button class="btn sm ghost" data-act="del" type="button">Hapus</button></div></div>
+<div class="panel"><div class="panel-title">Layer</div><ol class="layers" data-layers></ol></div>
+</aside>
+<div class="studio-main"><div class="toolbar">
+<button class="btn sm ghost" data-act="undo" type="button" disabled>Undo</button><button class="btn sm ghost" data-act="redo" type="button" disabled>Redo</button>
+<label class="check" style="margin-left:8px"><input type="checkbox" data-toggle-area checked> Area cetak</label>
+<span class="spacer"></span><span class="hint" data-save-state></span>
+<button class="btn sm teal" data-act="toggle3d" type="button" hidden>Tampilan 3D</button><button class="btn sm ghost" data-act="save" type="button">Simpan</button><button class="btn sm" data-act="download" type="button">Unduh preview</button><button class="btn sm teal" data-act="quote" type="button">Minta penawaran</button></div>
+<p class="hint" data-quote-note hidden style="padding:8px 16px"></p>
+<div class="stage-wrap"><div id="stage"></div></div>
+<div class="stage3d" data-3d hidden><div class="toolbar"><span class="hint" data-3d-note></span><span class="spacer"></span>
+<button class="btn sm ghost" data-view3d="depan" type="button">Depan</button><button class="btn sm ghost" data-view3d="samping" type="button">Samping</button><button class="btn sm ghost" data-view3d="belakang" type="button">Belakang</button><button class="btn sm ghost" data-view3d="miring" type="button">Miring</button>
+<button class="btn sm ghost" data-zoom="0.85" type="button" aria-label="Perbesar">+</button><button class="btn sm ghost" data-zoom="1.18" type="button" aria-label="Perkecil">−</button>
+<button class="btn sm" data-act3d="download" type="button">Unduh 3D</button><button class="btn sm ghost" data-act3d="close" type="button">Kembali ke 2D</button></div>
+<div class="canvas3d" data-3d-canvas></div><p class="hint" style="padding:8px 16px">Putar dengan menyeret, perbesar dengan cubit atau scroll. Preview bertanda air, bukan file produksi.</p></div>
+<p class="hint" style="padding:8px 16px">Preview bertanda air, bukan file produksi final. Artwork Anda tidak diubah selain posisi, ukuran, rotasi dan urutan yang Anda atur.</p></div>
+</div></section></main>
+<footer class="site-foot"><div class="wrap"><div><strong>TS PROJECTX</strong> · Secang, Kabupaten Magelang, Jawa Tengah</div>
+<div><a href="../privacy.html">Kebijakan privasi</a> · <a href="../terms.html">Ketentuan layanan</a> · <a href="../data-deletion.html">Penghapusan data</a></div></div></footer>
+<script type="module" src="../assets/js/site.js"></script><script src="../vendor/konva-9.3.22.min.js"></script><script type="module" src="../assets/js/studio/editor.js"></script>
+</body></html>

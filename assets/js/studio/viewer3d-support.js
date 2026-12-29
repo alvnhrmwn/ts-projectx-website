@@ -1,0 +1,7 @@
+// Deteksi WebGL tanpa memuat Three.js, supaya perangkat tanpa 3D tidak mengunduh pustaka 3D.
+export function webglAvailable() {
+  try {
+    const c = document.createElement('canvas');
+    return Boolean(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch { return false; }
+}

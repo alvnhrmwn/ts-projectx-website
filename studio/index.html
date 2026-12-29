@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TS Mockup Studio | TS PROJECTX</title><meta name="description" content="Visualisasikan desain Anda pada produk TS PROJECTX secara gratis.">
+<meta name="theme-color" content="#F6F4E9"><link rel="stylesheet" href="../assets/css/ts.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.onrender.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+</head><body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<div class="env-banner" data-env-banner hidden>Lingkungan UJI: data di halaman ini sintetis dan tidak dikirim ke sistem produksi.</div>
+<header class="site-head"><div class="wrap"><a class="brand" href="../index.html">TS PROJECTX<span>.</span></a>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="Navigasi utama"><a href="../index.html">Beranda</a><a href="../katalog.html">Katalog</a><a href="../portofolio.html">Portofolio</a><a href="../studio/index.html" aria-current="page">Mockup Studio</a><a href="../paket-event.html">Paket Event</a><a href="../partnership.html">Partnership</a><a href="../kontak.html">Kontak</a></nav></div></header>
+<main id="isi"><section class="wrap hero" style="align-items:start"><div><div class="eyebrow">TS Mockup Studio · Gratis</div>
+<h1 style="font-size:clamp(36px,5.5vw,72px)">Lihat desain Anda di produk TS.</h1>
+<p class="lead">Daftar sekali dengan nomor WhatsApp Anda. Setelah terverifikasi, Anda bisa membuat, menyimpan dan mengunduh preview mockup bertanda air TS PROJECTX.</p>
+<div class="note">Preview bukan file produksi final. Warna di layar bisa berbeda dengan hasil cetak.</div></div>
+<div class="card" id="reg-card"><div data-reg-closed hidden><h3>Pendaftaran belum dibuka</h3><p>Mockup Studio sedang disiapkan. Silakan hubungi admin untuk dibuatkan mockup.</p></div>
+<form id="reg-form" novalidate hidden>
+<h3>Daftar akses Studio</h3>
+<div class="field"><label for="full_name">Nama lengkap</label><input id="full_name" name="full_name" type="text" autocomplete="name" required><div class="err" data-err="full_name"></div></div>
+<div class="field"><label for="whatsapp">Nomor WhatsApp</label><input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required><div class="err" data-err="whatsapp"></div></div>
+<div class="row"><div class="field"><label for="city">Kota/kabupaten</label><input id="city" name="city" type="text" required><div class="err" data-err="city"></div></div>
+<div class="field"><label for="province">Provinsi</label><input id="province" name="province" type="text" required><div class="err" data-err="province"></div></div></div>
+<fieldset><legend>Anda mendaftar sebagai</legend><div class="seg">
+<label><input type="radio" name="group" value="personal"><span>Personal</span></label>
+<label><input type="radio" name="group" value="organisasi"><span>Organisasi</span></label>
+<label><input type="radio" name="group" value="bisnis"><span>Bisnis/institusi</span></label></div><div class="err" data-err="group"></div>
+<div class="field" style="margin-top:14px"><label for="consumer_type">Kategori</label><select id="consumer_type" name="consumer_type"></select><div class="err" data-err="consumer_type"></div></div>
+<div data-group="personal" hidden><div class="field"><label for="institution">Institusi pendidikan (opsional)</label><input id="institution" name="institution" type="text"></div></div>
+<div data-group="organisasi bisnis" hidden>
+<div class="field"><label for="org_name">Nama organisasi/usaha</label><input id="org_name" name="org_name" type="text"><div class="err" data-err="org_name"></div></div>
+<div class="field"><label for="org_role">Peran atau jabatan Anda</label><input id="org_role" name="org_role" type="text"><div class="err" data-err="org_role"></div></div></div>
+<div data-group="organisasi" hidden>
+<div class="row"><div class="field"><label for="org_parent">Institusi induk (opsional)</label><input id="org_parent" name="org_parent" type="text"></div>
+<div class="field"><label for="org_faculty">Fakultas/prodi (opsional)</label><input id="org_faculty" name="org_faculty" type="text"></div></div>
+<div class="row"><div class="field"><label for="event_name">Nama kegiatan (opsional)</label><input id="event_name" name="event_name" type="text"></div>
+<div class="field"><label for="event_date">Jadwal kegiatan (opsional)</label><input id="event_date" name="event_date" type="date"></div></div>
+<div class="field"><label for="estimated_quantity">Perkiraan jumlah produk (opsional)</label><input id="estimated_quantity" name="estimated_quantity" type="number" min="1" step="1"></div></div>
+</fieldset>
+<div class="row"><div class="field"><label for="acquisition_source">Mengenal TS dari</label><select id="acquisition_source" name="acquisition_source"></select><div class="err" data-err="acquisition_source"></div></div>
+<div class="field"><label for="email">Email (opsional)</label><input id="email" name="email" type="email" autocomplete="email"><div class="err" data-err="email"></div></div></div>
+<div class="field check"><input id="consent_service" name="consent_service" type="checkbox"><label for="consent_service">Saya setuju data ini digunakan TS PROJECTX untuk layanan Mockup Studio, komunikasi dan penawaran yang saya minta, sesuai <a href="../privacy.html">kebijakan privasi</a>.</label></div><div class="err" data-err="consent_service"></div>
+<div class="field check"><input id="consent_promo" name="consent_promo" type="checkbox"><label for="consent_promo">Saya bersedia menerima info promo dari TS PROJECTX (opsional, bisa dibatalkan kapan saja).</label></div>
+<button class="btn" type="submit">Lanjut verifikasi WhatsApp</button>
+</form>
+<div id="reg-verify" hidden aria-live="polite"></div></div></section></main>
+<footer class="site-foot"><div class="wrap"><div><strong>TS PROJECTX</strong> · Secang, Kabupaten Magelang, Jawa Tengah</div>
+<div><a href="../privacy.html">Kebijakan privasi</a> · <a href="../terms.html">Ketentuan layanan</a> · <a href="../data-deletion.html">Penghapusan data</a></div></div></footer>
+<script type="module" src="../assets/js/site.js"></script><script type="module" src="../assets/js/registration.js"></script>
+</body></html>
